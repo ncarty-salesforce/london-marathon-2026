@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 TCS London Marathon – Race Analytics & Impact Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  /* ── SLDS2 / Cosmos Design Tokens ─────────────────────────────── */
+  :root {
+    --slds-c-card-color-background: #ffffff;
+    --slds-c-card-color-border: #e5e5e5;
+    --slds-c-card-color-header-background: #f3f3f3;
+    --slds-g-color-brand-base-50: #0176d3;
+    --slds-g-color-brand-base-30: #014486;
+    --slds-g-color-neutral-base-95: #f3f3f3;
+    --slds-g-color-neutral-base-80: #c9c9c9;
+    --slds-g-color-neutral-base-60: #939393;
+    --slds-g-color-neutral-base-10: #181818;
+    --slds-g-color-success-base-50: #2e844a;
+    --slds-g-color-error-base-40: #ba0517;
+    --slds-g-color-warning-base-50: #dd7a01;
+    --slds-g-spacing-1: 4px;
+    --slds-g-spacing-2: 8px;
+    --slds-g-spacing-3: 12px;
+    --slds-g-spacing-4: 16px;
+    --slds-g-spacing-5: 20px;
+    --slds-g-spacing-6: 24px;
+    --slds-g-spacing-8: 32px;
+    --slds-g-font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --slds-g-radius-border-2: 4px;
+    --slds-g-radius-border-3: 8px;
+    /* TCS London Marathon palette */
+    --lm-crimson: #c8102e;
+    --lm-navy: #0c2340;
+    --lm-crimson-light: #f9e4e7;
+    --lm-navy-light: #e8edf3;
+    /* Marie Curie */
+    --mc-yellow: #f5c518;
+    --mc-yellow-light: #fef9e3;
+    --mc-teal: #009fa1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--slds-g-font-family);
+    font-size: 13px;
+    color: var(--slds-g-color-neutral-base-10);
+    background: #f3f3f3;
+    line-height: 1.5;
+  }
+
+  /* ── Grid ─────────────────────────────────────────────────────── */
+  .slds-grid { display: flex; flex-wrap: wrap; }
+  .slds-wrap { flex-wrap: wrap; }
+  .slds-gutters { gap: var(--slds-g-spacing-4); }
+  .slds-gutters_small { gap: var(--slds-g-spacing-2); }
+  .slds-col { flex: 1 1 0%; min-width: 0; }
+  .slds-size_1-of-1 { flex: 0 0 100%; max-width: 100%; }
+  .slds-size_1-of-2 { flex: 0 0 50%; max-width: 50%; }
+  .slds-size_1-of-3 { flex: 0 0 33.333%; max-width: 33.333%; }
+  .slds-size_1-of-4 { flex: 0 0 25%; max-width: 25%; }
+  .slds-size_2-of-3 { flex: 0 0 66.666%; max-width: 66.666%; }
+  .slds-large-size_2-of-3 { flex: 0 0 66.666%; max-width: 66.666%; }
+  .slds-large-size_1-of-3 { flex: 0 0 33.333%; max-width: 33.333%; }
+
+  /* ── Spacing ──────────────────────────────────────────────────── */
+  .slds-p-around_medium { padding: var(--slds-g-spacing-4); }
+  .slds-p-around_small  { padding: var(--slds-g-spacing-2); }
+  .slds-p-around_large  { padding: var(--slds-g-spacing-6); }
+  .slds-p-horizontal_medium { padding-left: var(--slds-g-spacing-4); padding-right: var(--slds-g-spacing-4); }
+  .slds-p-vertical_medium   { padding-top: var(--slds-g-spacing-4); padding-bottom: var(--slds-g-spacing-4); }
+  .slds-p-bottom_small  { padding-bottom: var(--slds-g-spacing-2); }
+  .slds-p-bottom_medium { padding-bottom: var(--slds-g-spacing-4); }
+  .slds-p-top_medium    { padding-top: var(--slds-g-spacing-4); }
+  .slds-m-bottom_large  { margin-bottom: var(--slds-g-spacing-6); }
+  .slds-m-bottom_medium { margin-bottom: var(--slds-g-spacing-4); }
+  .slds-m-bottom_small  { margin-bottom: var(--slds-g-spacing-2); }
+  .slds-m-top_medium    { margin-top: var(--slds-g-spacing-4); }
+  .slds-m-right_small   { margin-right: var(--slds-g-spacing-2); }
+  .slds-m-left_small    { margin-left: var(--slds-g-spacing-2); }
+
+  /* ── Typography ───────────────────────────────────────────────── */
+  .slds-text-heading_large  { font-size: 20px; font-weight: 700; line-height: 1.25; }
+  .slds-text-heading_medium { font-size: 16px; font-weight: 700; line-height: 1.25; }
+  .slds-text-heading_small  { font-size: 14px; font-weight: 700; line-height: 1.25; }
+  .slds-text-title          { font-size: 13px; font-weight: 700; }
+  .slds-text-title_caps     { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slds-g-color-neutral-base-60); }
+  .slds-text-body_small     { font-size: 12px; }
+  .slds-text-body_regular   { font-size: 13px; }
+  .slds-text-color_success  { color: var(--slds-g-color-success-base-50); }
+  .slds-text-color_error    { color: var(--slds-g-color-error-base-40); }
+  .slds-text-color_weak     { color: var(--slds-g-color-neutral-base-60); }
+  .slds-truncate            { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slds-align_absolute-center { display: flex; align-items: center; justify-content: center; }
+
+  /* ── Page Header ──────────────────────────────────────────────── */
+  .slds-page-header {
+    background: linear-gradient(135deg, var(--lm-navy) 0%, #1a3d6b 60%, var(--lm-crimson) 100%);
+    padding: var(--slds-g-spacing-5) var(--slds-g-spacing-8);
+    border-bottom: 3px solid var(--lm-crimson);
+    color: #fff;
+  }
+  .slds-page-header__row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--slds-g-spacing-4); }
+  .slds-page-header__title { color: #fff; }
+  .slds-page-header__meta-text { color: rgba(255,255,255,0.75); font-size: 12px; }
+  .slds-page-header__badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 4px; padding: 2px 8px; font-size: 11px; color: #fff; font-weight: 600;
+  }
+  .badge-record { background: var(--lm-crimson); border-color: var(--lm-crimson); }
+  .badge-charity { background: var(--mc-yellow); border-color: var(--mc-yellow); color: #333; }
+
+  /* ── Buttons ──────────────────────────────────────────────────── */
+  .slds-button {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: var(--slds-g-radius-border-2); font-size: 13px; font-weight: 600;
+    padding: 8px 16px; cursor: pointer; transition: all 0.15s; border: 1px solid transparent;
+    text-decoration: none; font-family: var(--slds-g-font-family);
+  }
+  .slds-button_neutral {
+    background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.4); color: #fff;
+  }
+  .slds-button_neutral:hover { background: rgba(255,255,255,0.25); }
+  .slds-button_brand { background: var(--slds-g-color-brand-base-50); border-color: var(--slds-g-color-brand-base-50); color: #fff; }
+  .slds-button_brand:hover { background: var(--slds-g-color-brand-base-30); }
+
+  /* ── Cards ────────────────────────────────────────────────────── */
+  .slds-card {
+    background: var(--slds-c-card-color-background);
+    border: 1px solid var(--slds-c-card-color-border);
+    border-radius: var(--slds-g-radius-border-3);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .slds-card__header {
+    background: var(--slds-c-card-color-header-background);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--slds-c-card-color-border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .slds-card__header-title { display: flex; align-items: center; gap: 8px; }
+  .slds-card__body { padding: var(--slds-g-spacing-4); flex: 1; }
+  .slds-card__footer {
+    padding: 10px 16px; border-top: 1px solid var(--slds-c-card-color-border);
+    background: var(--slds-c-card-color-header-background);
+    font-size: 12px; color: var(--slds-g-color-neutral-base-60);
+  }
+
+  /* KPI Cards */
+  .kpi-card { border-top: 4px solid var(--slds-g-color-brand-base-50); }
+  .kpi-card.kpi-record { border-top-color: var(--lm-crimson); }
+  .kpi-card.kpi-women  { border-top-color: var(--mc-teal); }
+  .kpi-card.kpi-charity { border-top-color: var(--mc-yellow); }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--lm-navy); line-height: 1.1; }
+  .kpi-value.kpi-record-text { color: var(--lm-crimson); }
+  .kpi-value.kpi-women-text  { color: var(--mc-teal); }
+  .kpi-value.kpi-charity-text { color: #8b6914; }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--slds-g-color-neutral-base-60); }
+  .kpi-sublabel { font-size: 12px; color: var(--slds-g-color-neutral-base-60); margin-top: 4px; }
+  .kpi-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px; border: 1px solid transparent; margin-top: 6px;
+  }
+  .kpi-badge_record { background: var(--lm-crimson-light); color: var(--lm-crimson); border-color: #f0a0aa; }
+  .kpi-badge_gold   { background: #fef3c7; color: #92400e; border-color: #f0d070; }
+
+  /* ── Tabs ─────────────────────────────────────────────────────── */
+  .slds-tabs_default__nav {
+    display: flex; border-bottom: 1px solid var(--slds-c-card-color-border);
+    padding: 0 16px; background: #fff; gap: 0;
+    border-radius: var(--slds-g-radius-border-3) var(--slds-g-radius-border-3) 0 0;
+  }
+  .slds-tabs_default__item {
+    padding: 12px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    border-bottom: 3px solid transparent; color: var(--slds-g-color-neutral-base-60);
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .slds-tabs_default__item.slds-is-active {
+    color: var(--slds-g-color-brand-base-50);
+    border-bottom-color: var(--slds-g-color-brand-base-50);
+  }
+  .slds-tabs_default__item:hover:not(.slds-is-active) { color: var(--slds-g-color-neutral-base-10); }
+  .slds-tabs_default__content { display: none; }
+  .slds-tabs_default__content.slds-show { display: block; }
+
+  /* ── Progress Bars ────────────────────────────────────────────── */
+  .slds-progress-bar {
+    height: 10px; background: var(--slds-c-card-color-border);
+    border-radius: 5px; overflow: hidden; flex: 1;
+  }
+  .slds-progress-bar__value {
+    height: 100%; border-radius: 5px;
+    transition: width 0.8s ease;
+  }
+  .slds-progress-bar__value_success { background: var(--slds-g-color-brand-base-50); }
+  .pb-male   { background: #1a78c2; }
+  .pb-female { background: var(--mc-teal); }
+  .pb-nb     { background: var(--mc-yellow); }
+
+  /* ── Tables ───────────────────────────────────────────────────── */
+  .slds-table {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+  }
+  .slds-table_bordered th,
+  .slds-table_bordered td {
+    border: 1px solid var(--slds-c-card-color-border);
+    padding: 8px 12px;
+  }
+  .slds-table thead th {
+    background: var(--slds-c-card-color-header-background);
+    font-weight: 700; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--slds-g-color-neutral-base-60);
+    text-align: left; white-space: nowrap;
+  }
+  .slds-table tbody tr:hover { background: #f9f9f9; }
+  .slds-table tbody tr:nth-child(even) { background: #fafafa; }
+  .slds-table tbody tr:nth-child(even):hover { background: #f5f5f5; }
+
+  /* ── Icons ────────────────────────────────────────────────────── */
+  .slds-icon-container {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: var(--slds-g-radius-border-2);
+  }
+  .slds-icon-container_circle { border-radius: 50%; }
+  .slds-icon { width: 16px; height: 16px; }
+  .icon-standard-bg  { background: var(--lm-navy-light); color: var(--lm-navy); }
+  .icon-crimson-bg   { background: var(--lm-crimson-light); color: var(--lm-crimson); }
+  .icon-teal-bg      { background: #e0f7f7; color: var(--mc-teal); }
+  .icon-yellow-bg    { background: var(--mc-yellow-light); color: #8b6914; }
+  .icon-green-bg     { background: #e8f5e9; color: var(--slds-g-color-success-base-50); }
+
+  /* ── Theme Shade ──────────────────────────────────────────────── */
+  .slds-theme_shade { background: var(--slds-c-card-color-header-background); }
+  .slds-theme_navy  { background: var(--lm-navy); color: #fff; }
+  .slds-theme_charity {
+    background: linear-gradient(135deg, var(--mc-yellow-light) 0%, #fff8d6 100%);
+    border-left: 4px solid var(--mc-yellow) !important;
+  }
+
+  /* ── Medals & Badges ──────────────────────────────────────────── */
+  .medal { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
+  .pos-num { font-size: 12px; font-weight: 600; color: var(--slds-g-color-neutral-base-60); }
+  .medal-gold   { background: #fde68a; color: #92400e; }
+  .medal-silver { background: #e5e7eb; color: #374151; }
+  .medal-bronze { background: #fed7aa; color: #92400e; }
+
+  .slds-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 700; padding: 2px 8px;
+    border-radius: 4px; border: 1px solid; line-height: 1.5;
+    text-transform: none; letter-spacing: 0;
+  }
+  .slds-badge_lightest { background: #f3f3f3; border-color: #ababab; color: #3e3e3c; }
+  .slds-badge_brand    { background: #e8f4fd; border-color: #0176d3; color: #014486; }
+  .slds-badge_success  { background: #eaf5ea; border-color: #2e844a; color: #1a5c30; }
+  .slds-badge_error    { background: #fce9ea; border-color: #ba0517; color: #7d0311; }
+  .slds-badge_warning  { background: #fef4e3; border-color: #dd7a01; color: #834000; }
+  .slds-badge_inverse  { background: #3e3e3c; border-color: #3e3e3c; color: #ffffff; }
+
+  /* ── Stat Callout ─────────────────────────────────────────────── */
+  .stat-callout {
+    background: var(--lm-navy-light); border: 1px solid #c5d3e6;
+    border-radius: var(--slds-g-radius-border-3);
+    padding: 12px 16px; text-align: center;
+  }
+  .stat-callout-value { font-size: 22px; font-weight: 800; color: var(--lm-navy); }
+  .stat-callout-label { font-size: 11px; color: var(--slds-g-color-neutral-base-60); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-top: 2px; }
+
+  /* ── Fund Tracker ─────────────────────────────────────────────── */
+  .fund-track-bar-wrap { position: relative; height: 20px; background: #e5e5e5; border-radius: 10px; overflow: visible; margin-bottom: 28px; }
+  .fund-track-bar-fill {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, var(--mc-teal) 0%, var(--mc-yellow) 100%);
+    transition: width 1s ease; position: relative;
+  }
+  .fund-track-target-marker {
+    position: absolute; top: -6px; bottom: -6px; width: 2px;
+    background: var(--lm-crimson); border-radius: 1px;
+  }
+  .fund-track-target-label {
+    position: absolute; top: 26px; font-size: 10px; font-weight: 700;
+    color: var(--lm-crimson); white-space: nowrap; transform: translateX(-50%);
+  }
+
+  /* ── Pace Visual ──────────────────────────────────────────────── */
+  .pace-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .pace-bar-label { width: 120px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .pace-bar-track { flex: 1; height: 8px; background: #e5e5e5; border-radius: 4px; overflow: visible; position: relative; }
+  .pace-bar-fill  { height: 100%; border-radius: 4px; }
+  .pace-bar-value { width: 60px; font-size: 12px; font-weight: 700; flex-shrink: 0; text-align: right; }
+
+  /* ── Nationality Pill ─────────────────────────────────────────── */
+  .flag-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px; border-radius: var(--slds-g-radius-border-2);
+    border: 1px solid var(--slds-c-card-color-border);
+    background: #fff; margin-bottom: 4px;
+  }
+  .flag-pill-flag { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+  .flag-pill-country { font-size: 12px; font-weight: 600; flex: 1; }
+  .flag-pill-count { font-size: 12px; font-weight: 700; color: var(--lm-navy); }
+  .flag-pill-bar  { width: 80px; }
+
+  /* ── Ticker ───────────────────────────────────────────────────── */
+  .ticker-row {
+    display: flex; align-items: center; gap: 12px; padding: 8px 0;
+    border-bottom: 1px solid var(--slds-c-card-color-border);
+  }
+  .ticker-row:last-child { border-bottom: none; }
+  .ticker-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .ticker-dot-green  { background: var(--slds-g-color-success-base-50); }
+  .ticker-dot-yellow { background: var(--mc-yellow); }
+  .ticker-dot-blue   { background: var(--slds-g-color-brand-base-50); }
+
+  /* ── Pagination ───────────────────────────────────────────────── */
+  .slds-pagination { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 8px; }
+  .slds-pagination__item {
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--slds-c-card-color-border); border-radius: var(--slds-g-radius-border-2);
+    font-size: 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .slds-pagination__item:hover { background: var(--slds-c-card-color-header-background); }
+  .slds-pagination__item.slds-is-active { background: var(--slds-g-color-brand-base-50); color: #fff; border-color: var(--slds-g-color-brand-base-50); }
+
+  /* ── Wheelchair ───────────────────────────────────────────────── */
+  .wc-card {
+    background: linear-gradient(135deg, #0c2340 0%, #1a3d6b 100%);
+    border-radius: var(--slds-g-radius-border-3); padding: 16px; color: #fff; flex: 1;
+  }
+  .wc-time { font-size: 20px; font-weight: 800; color: #fff; }
+  .wc-name { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); }
+  .wc-country { font-size: 11px; color: rgba(255,255,255,0.6); }
+
+  /* ── Fundraiser List ──────────────────────────────────────────── */
+  .fundraiser-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--slds-c-card-color-border);
+  }
+  .fundraiser-row:last-child { border-bottom: none; }
+  .fundraiser-rank { font-size: 13px; font-weight: 800; color: var(--slds-g-color-neutral-base-60); width: 18px; flex-shrink: 0; }
+  .fundraiser-name { flex: 1; font-size: 12px; font-weight: 600; }
+  .fundraiser-org  { font-size: 11px; color: var(--slds-g-color-neutral-base-60); }
+  .fundraiser-amount { font-size: 13px; font-weight: 700; color: var(--slds-g-color-success-base-50); white-space: nowrap; }
+
+  /* ── Age Matrix ───────────────────────────────────────────────── */
+  .age-bar { height: 6px; background: #e5e5e5; border-radius: 3px; overflow: hidden; display: inline-flex; width: 100%; }
+  .age-bar-fill { height: 100%; background: var(--slds-g-color-brand-base-50); border-radius: 3px; }
+
+  /* ── Record Banner ────────────────────────────────────────────── */
+  .record-banner {
+    background: linear-gradient(90deg, var(--lm-crimson) 0%, #a10026 100%);
+    color: #fff; padding: 10px 16px; border-radius: var(--slds-g-radius-border-2);
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+  .record-banner i { font-size: 18px; }
+  .record-banner-text { font-size: 12px; font-weight: 600; line-height: 1.4; }
+  .record-banner-sub { font-size: 11px; color: rgba(255,255,255,0.8); }
+
+  /* ── Select / Filter ──────────────────────────────────────────── */
+  .slds-select {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4);
+    color: #fff; border-radius: var(--slds-g-radius-border-2); padding: 7px 10px;
+    font-size: 12px; font-family: var(--slds-g-font-family); cursor: pointer;
+  }
+  .slds-select option { background: #1a3d6b; }
+
+  /* ── Divider ──────────────────────────────────────────────────── */
+  .slds-has-divider_top { border-top: 1px solid var(--slds-c-card-color-border); }
+
+  /* ── Responsive ───────────────────────────────────────────────── */
+  @media (max-width: 1100px) {
+    #content-overview > div { grid-template-columns: 1fr !important; }
+    #content-overview > div > div[style*="grid-template-columns:1fr 1fr 1fr"] { grid-template-columns: 1fr 1fr !important; }
+    #content-overview > div > article[style*="grid-column"] > div.slds-card__body > div[style*="grid-template-columns:320px"] { grid-template-columns: 1fr 1fr !important; }
+  }
+  @media (max-width: 900px) {
+    .slds-large-size_2-of-3 { flex: 0 0 100%; max-width: 100%; }
+    .slds-large-size_1-of-3 { flex: 0 0 100%; max-width: 100%; }
+    .slds-size_1-of-4 { flex: 0 0 50%; max-width: 50%; }
+    .page-body { padding: 12px; }
+    #content-overview > div > div[style*="grid-template-columns:1fr 1fr 1fr"] { grid-template-columns: 1fr !important; }
+  }
+  @media (max-width: 600px) {
+    .slds-size_1-of-4 { flex: 0 0 100%; max-width: 100%; }
+    .slds-size_1-of-2 { flex: 0 0 100%; max-width: 100%; }
+    .slds-page-header { padding: 16px; }
+    .kpi-value { font-size: 22px; }
+    #content-overview > div > article[style*="grid-column"] > div.slds-card__body > div[style*="grid-template-columns:320px"] { grid-template-columns: 1fr !important; }
+  }
+
+  /* ── Utility ──────────────────────────────────────────────────── */
+  .slds-float_right { float: right; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .flex-center { display: flex; align-items: center; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .flex-col { flex-direction: column; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .gap-4 { gap: 16px; }
+  .w-full { width: 100%; }
+  .relative { position: relative; }
+  .hidden { display: none; }
+
+  /* ── World Record Glow ────────────────────────────────────────── */
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(200,16,46,0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(200,16,46,0); }
+  }
+  .kpi-card.kpi-record { animation: pulse-glow 3s infinite; }
+
+  /* ── Scrollbar ────────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f3f3f3; }
+  ::-webkit-scrollbar-thumb { background: #c9c9c9; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     PAGE HEADER
+════════════════════════════════════════════════ -->
+<header class="slds-page-header" role="banner">
+  <div class="slds-page-header__row">
+    <div>
+      <div class="flex-center gap-3 slds-m-bottom_small">
+        <!-- TCS + LM Branding -->
+        <div style="background:rgba(255,255,255,0.15);border-radius:6px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:0.08em;color:#fff;border:1px solid rgba(255,255,255,0.3);">TCS LONDON MARATHON</div>
+        <span class="slds-page-header__badge">
+          <i class="fa-solid fa-calendar-days" style="font-size:10px;"></i>
+          April 26, 2026
+        </span>
+        <span class="slds-page-header__badge badge-record">
+          <i class="fa-solid fa-trophy" style="font-size:10px;"></i>
+          World Record Ballot
+        </span>
+        <span class="slds-page-header__badge badge-charity">
+          <i class="fa-solid fa-ribbon" style="font-size:10px;"></i>
+          Marie Curie Official Charity
+        </span>
+      </div>
+      <h1 class="slds-text-heading_large slds-page-header__title">
+        2026 TCS London Marathon
+        <span style="font-weight:400;color:rgba(255,255,255,0.8);"> – Race Analytics &amp; Impact Dashboard</span>
+      </h1>
+      <p class="slds-page-header__meta-text slds-m-top_medium">
+        <span style="margin-right:16px;"><i class="fa-solid fa-users" style="margin-right:5px;opacity:0.7;"></i>1,133,813 Total Applicants</span>
+        <span style="margin-right:16px;"><i class="fa-solid fa-flag-checkered" style="margin-right:5px;opacity:0.7;"></i>66,393 Official Finishers</span>
+        <span><i class="fa-solid fa-globe" style="margin-right:5px;opacity:0.7;"></i>Runners from 105+ Nations</span>
+      </p>
+    </div>
+    <div class="flex-center gap-3" style="flex-wrap:wrap;">
+      <select class="slds-select" aria-label="View filter">
+        <option>Final Results View</option>
+        <option>Live Race View</option>
+        <option>Elite Only</option>
+        <option>Mass Participation</option>
+      </select>
+      <button class="slds-button slds-button_neutral" aria-label="Export dashboard data">
+        <i class="fa-solid fa-download"></i> Export Data
+      </button>
+      <button class="slds-button slds-button_neutral" aria-label="Print dashboard">
+        <i class="fa-solid fa-print"></i> Print
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════
+     MAIN BODY
+════════════════════════════════════════════════ -->
+<main class="page-body" style="padding:20px 24px;" role="main">
+
+  <!-- ── KPI Tiles ─────────────────────────────────────────────── -->
+  <section aria-label="Key performance indicators">
+    <div class="slds-grid slds-wrap slds-m-bottom_large" style="gap:12px;align-items:stretch;flex-wrap:nowrap;">
+
+      <!-- KPI 1: Finishers -->
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+        <div class="slds-card kpi-card" role="region" aria-label="Total Finishers" style="flex:1;display:flex;flex-direction:column;">
+          <div class="slds-card__body slds-p-around_medium">
+            <div class="flex-between slds-m-bottom_small">
+              <span class="kpi-label">Total Finishers</span>
+              <div class="slds-icon-container icon-standard-bg">
+                <i class="fa-solid fa-person-running" style="font-size:14px;"></i>
+              </div>
+            </div>
+            <div class="kpi-value">66,393</div>
+            <div class="kpi-sublabel">Registered participants</div>
+            <div class="kpi-badge kpi-badge_gold" style="margin-top:8px;">
+              <i class="fa-solid fa-arrow-trend-up" style="font-size:9px;"></i>
+              +2.1% vs 2025
+            </div>
+          </div>
+          <div class="slds-card__footer">
+            Ballot applications: <strong>1,133,813</strong> &mdash; record-breaking
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Men's Elite -->
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+        <div class="slds-card kpi-card kpi-record" role="region" aria-label="Men's Elite Winner" style="flex:1;display:flex;flex-direction:column;">
+          <div class="slds-card__body slds-p-around_medium">
+            <div class="flex-between slds-m-bottom_small">
+              <span class="kpi-label">Men's Elite Winner</span>
+              <div class="slds-icon-container icon-crimson-bg">
+                <i class="fa-solid fa-medal" style="font-size:14px;"></i>
+              </div>
+            </div>
+            <div class="kpi-value kpi-record-text">1:59:30</div>
+            <div class="kpi-sublabel" style="font-weight:700;margin-top:2px;">Sabastian Sawe</div>
+            <div class="kpi-sublabel">🇰🇪 Kenya</div>
+            <div class="kpi-badge kpi-badge_record" style="margin-top:8px;">
+              <i class="fa-solid fa-star" style="font-size:9px;"></i>
+              Historic World Record – First Sub-2hr Marathon
+            </div>
+          </div>
+          <div class="slds-card__footer">
+            Avg pace: <strong>2:49/km</strong> &mdash; 26.2 mi in 119:30
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Women's Elite -->
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+        <div class="slds-card kpi-card kpi-women" role="region" aria-label="Women's Elite Winner" style="flex:1;display:flex;flex-direction:column;">
+          <div class="slds-card__body slds-p-around_medium">
+            <div class="flex-between slds-m-bottom_small">
+              <span class="kpi-label">Women's Elite Winner</span>
+              <div class="slds-icon-container icon-teal-bg">
+                <i class="fa-solid fa-medal" style="font-size:14px;"></i>
+              </div>
+            </div>
+            <div class="kpi-value kpi-women-text">2:15:41</div>
+            <div class="kpi-sublabel" style="font-weight:700;margin-top:2px;">Tigst Assefa</div>
+            <div class="kpi-sublabel">🇪🇹 Ethiopia</div>
+            <div class="slds-badge" style="background:#e0f7f7;border-color:var(--mc-teal);color:#006b6d;margin-top:8px;">
+              <i class="fa-solid fa-star" style="font-size:9px;"></i>
+              Women's-Only World Record
+            </div>
+          </div>
+          <div class="slds-card__footer">
+            Avg pace: <strong>3:13/km</strong> &mdash; 9th career marathon win
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 4: Charity -->
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+        <div class="slds-card kpi-card kpi-charity" role="region" aria-label="Charity Funds Raised" style="flex:1;display:flex;flex-direction:column;">
+          <div class="slds-card__body slds-p-around_medium">
+            <div class="flex-between slds-m-bottom_small">
+              <span class="kpi-label">Charity Funds Raised</span>
+              <div class="slds-icon-container icon-yellow-bg">
+                <i class="fa-solid fa-heart" style="font-size:14px;"></i>
+              </div>
+            </div>
+            <div class="kpi-value kpi-charity-text">£68.5M+</div>
+            <div class="kpi-sublabel">For 870+ registered charities</div>
+            <!-- Mini Target Tracker -->
+            <div class="slds-m-top_medium">
+              <div class="fund-track-bar-wrap">
+                <div class="fund-track-bar-fill" style="width:91.3%;" aria-valuenow="68.5" aria-valuemin="0" aria-valuemax="75" role="progressbar" aria-label="£68.5M raised of £75M target"></div>
+                <div class="fund-track-target-marker" style="left:100%;">
+                  <span class="fund-track-target-label">£75M Target</span>
+                </div>
+              </div>
+              <div class="flex-between" style="margin-top:6px;">
+                <span class="slds-text-body_small slds-text-color_weak">91.3% of target</span>
+                <span class="slds-text-body_small" style="color:var(--slds-g-color-success-base-50);font-weight:700;">£6.5M to go</span>
+              </div>
+            </div>
+          </div>
+          <div class="slds-card__footer">
+            Marie Curie lead charity &mdash; <strong>£8.2M</strong> raised
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Record Banner ─────────────────────────────────────────── -->
+  <div class="record-banner slds-m-bottom_large" role="alert" aria-live="polite">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    <div>
+      <div class="record-banner-text">
+        HISTORIC ACHIEVEMENT: Sabastian Sawe (KEN) has officially broken the 2-hour marathon barrier — 1:59:30 — making April 26, 2026 the most significant date in marathon history.
+      </div>
+      <div class="record-banner-sub">
+        Previous World Record: Kelvin Kiptum — 2:00:35 (Chicago, 2023) &nbsp;|&nbsp; Course Record: Same athlete — 1:59:30
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TABS ──────────────────────────────────────────────────── -->
+  <div class="slds-m-bottom_large">
+    <nav class="slds-tabs_default__nav" role="tablist" aria-label="Dashboard views">
+      <div class="slds-tabs_default__item slds-is-active" role="tab" aria-selected="true" tabindex="0" data-tab="overview" id="tab-overview">
+        <i class="fa-solid fa-chart-line" style="margin-right:6px;font-size:11px;"></i>Overview
+      </div>
+      <div class="slds-tabs_default__item" role="tab" aria-selected="false" tabindex="-1" data-tab="demographics" id="tab-demographics">
+        <i class="fa-solid fa-people-group" style="margin-right:6px;font-size:11px;"></i>Demographics
+      </div>
+      <div class="slds-tabs_default__item" role="tab" aria-selected="false" tabindex="-1" data-tab="elite" id="tab-elite">
+        <i class="fa-solid fa-trophy" style="margin-right:6px;font-size:11px;"></i>Elite Results
+      </div>
+      <div class="slds-tabs_default__item" role="tab" aria-selected="false" tabindex="-1" data-tab="charity" id="tab-charity">
+        <i class="fa-solid fa-heart" style="margin-right:6px;font-size:11px;"></i>Charity Impact
+      </div>
+    </nav>
+
+    <!-- Tab: Overview (default) -->
+    <div id="content-overview" class="slds-tabs_default__content slds-show" role="tabpanel" aria-labelledby="tab-overview">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+
+        <!-- ── ROW 1: Gender (left) + Age Distribution (right) ─── -->
+
+        <!-- Gender Breakdown -->
+        <article class="slds-card" aria-label="Gender breakdown">
+          <div class="slds-card__header">
+            <div class="slds-card__header-title">
+              <div class="slds-icon-container icon-standard-bg">
+                <i class="fa-solid fa-venus-mars" style="font-size:13px;"></i>
+              </div>
+              <h2 class="slds-text-heading_small">Participant Gender Breakdown</h2>
+            </div>
+            <span class="slds-badge slds-badge_brand">66,393 Finishers</span>
+          </div>
+          <div class="slds-card__body slds-p-around_medium">
+            <div style="display:flex;align-items:center;gap:24px;">
+              <!-- Progress bars -->
+              <div style="flex:1;min-width:0;">
+                <div style="margin-bottom:20px;">
+                  <div class="flex-between slds-m-bottom_small">
+                    <span class="slds-text-body_regular" style="font-weight:600;display:flex;align-items:center;gap:6px;">
+                      <span style="width:10px;height:10px;border-radius:50%;background:#1a78c2;display:inline-block;"></span>Male
+                    </span>
+                    <span style="font-size:15px;font-weight:700;color:#1a78c2;">36,975 <span style="font-size:12px;color:#666;">(55.67%)</span></span>
+                  </div>
+                  <div class="slds-progress-bar" style="height:14px;border-radius:7px;" role="progressbar" aria-valuenow="55.67" aria-valuemin="0" aria-valuemax="100" aria-label="Male 55.67%">
+                    <div class="slds-progress-bar__value pb-male" style="width:55.67%;height:100%;border-radius:7px;"></div>
+                  </div>
+                </div>
+                <div style="margin-bottom:20px;">
+                  <div class="flex-between slds-m-bottom_small">
+                    <span class="slds-text-body_regular" style="font-weight:600;display:flex;align-items:center;gap:6px;">
+                      <span style="width:10px;height:10px;border-radius:50%;background:var(--mc-teal);display:inline-block;"></span>Female
+                    </span>
+                    <span style="font-size:15px;font-weight:700;color:var(--mc-teal);">29,319 <span style="font-size:12px;color:#666;">(44.18%)</span></span>
+                  </div>
+                  <div class="slds-progress-bar" style="height:14px;border-radius:7px;" role="progressbar" aria-valuenow="44.18" aria-valuemin="0" aria-valuemax="100" aria-label="Female 44.18%">
+                    <div class="slds-progress-bar__value pb-female" style="width:44.18%;height:100%;border-radius:7px;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex-between slds-m-bottom_small">
+                    <span class="slds-text-body_regular" style="font-weight:600;display:flex;align-items:center;gap:6px;">
+                      <span style="width:10px;height:10px;border-radius:50%;background:var(--mc-yellow);display:inline-block;"></span>Non-Binary
+                    </span>
+                    <span style="font-size:15px;font-weight:700;color:#8b6914;">99 <span style="font-size:12px;color:#666;">(0.15%)</span></span>
+                  </div>
+                  <div class="slds-progress-bar" style="height:14px;border-radius:7px;" role="progressbar" aria-valuenow="0.15" aria-valuemin="0" aria-valuemax="100" aria-label="Non-Binary 0.15%">
+                    <div class="slds-progress-bar__value pb-nb" style="width:1.2%;height:100%;border-radius:7px;"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- Donut Chart -->
+              <div style="width:190px;flex-shrink:0;">
+                <canvas id="genderChart" width="190" height="190" aria-label="Gender breakdown donut chart" role="img"></canvas>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Age Category Distribution -->
+        <article class="slds-card" aria-label="Age category distribution">
+          <div class="slds-card__header">
+            <div class="slds-card__header-title">
+              <div class="slds-icon-container icon-standard-bg">
+                <i class="fa-solid fa-chart-bar" style="font-size:13px;"></i>
+              </div>
+              <h2 class="slds-text-heading_small">Age Category Distribution</h2>
+            </div>
+            <span class="slds-badge slds-badge_lightest">8 Age Groups</span>
+          </div>
+          <div class="slds-card__body slds-p-around_medium">
+            <table class="slds-table slds-table_bordered" aria-describedby="age-table-desc" role="grid">
+              <caption id="age-table-desc" class="slds-assistive-text">Age category participant distribution for 2026 TCS London Marathon</caption>
+              <thead>
+                <tr>
+                  <th scope="col" style="width:110px;">Age Group</th>
+                  <th scope="col">Notable Runners</th>
+                  <th scope="col" style="width:100px;">Est. Count</th>
+                  <th scope="col">Volume</th>
+                  <th scope="col" style="width:70px;">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="slds-badge slds-badge_error">18</span> &nbsp;Turning 18</td>
+                  <td class="slds-text-color_weak" style="font-style:italic;">Race-day birthday runners</td>
+                  <td><strong>3</strong></td>
+                  <td><div class="age-bar"><div class="age-bar-fill" style="width:0.1%;background:var(--lm-crimson);"></div></div></td>
+                  <td class="text-right">0.01%</td>
+                </tr>
+                <tr>
+                  <td>18–24</td>
+                  <td>Young challengers cohort</td>
+                  <td><strong>~2,100</strong></td>
+                  <td><div class="age-bar"><div class="age-bar-fill" style="width:11%;"></div></div></td>
+                  <td class="text-right">3.2%</td>
+                </tr>
+                <tr>
+                  <td style="background:#e8f4fd;font-weight:700;">25–34 <span class="slds-badge slds-badge_brand" style="margin-left:4px;">Peak</span></td>
+                  <td style="background:#e8f4fd;">Highest volume bracket</td>
+                  <td style="background:#e8f4fd;"><strong>~16,800</strong></td>
+                  <td style="background:#e8f4fd;"><div class="age-bar"><div class="age-bar-fill" style="width:87%;"></div></div></td>
+                  <td class="text-right" style="background:#e8f4fd;font-weight:700;">25.3%</td>
+                </tr>
+                <tr>
+                  <td style="background:#e8f4fd;font-weight:700;">35–44 <span class="slds-badge slds-badge_brand" style="margin-left:4px;">Peak</span></td>
+                  <td style="background:#e8f4fd;">Core participation group</td>
+                  <td style="background:#e8f4fd;"><strong>~19,200</strong></td>
+                  <td style="background:#e8f4fd;"><div class="age-bar"><div class="age-bar-fill" style="width:100%;background:#014486;"></div></div></td>
+                  <td class="text-right" style="background:#e8f4fd;font-weight:700;">28.9%</td>
+                </tr>
+                <tr>
+                  <td>45–54</td>
+                  <td>Strong mid-career athletes</td>
+                  <td><strong>~14,900</strong></td>
+                  <td><div class="age-bar"><div class="age-bar-fill" style="width:78%;"></div></div></td>
+                  <td class="text-right">22.4%</td>
+                </tr>
+                <tr>
+                  <td>55–64</td>
+                  <td>Experienced field</td>
+                  <td><strong>~9,200</strong></td>
+                  <td><div class="age-bar"><div class="age-bar-fill" style="width:48%;"></div></div></td>
+                  <td class="text-right">13.9%</td>
+                </tr>
+                <tr>
+                  <td>65–79</td>
+                  <td>Veteran division</td>
+                  <td><strong>~3,900</strong></td>
+                  <td><div class="age-bar"><div class="age-bar-fill" style="width:20%;"></div></div></td>
+                  <td class="text-right">5.9%</td>
+                </tr>
+                <tr>
+                  <td>80+</td>
+                  <td><span style="font-weight:600;">Harry Newton</span> <span class="slds-badge slds-badge_lightest">88</span> &amp; <span style="font-weight:600;">Maria Rivera</span> <span class="slds-badge slds-badge_lightest">86</span></td>
+                  <td><strong>~290</strong></td>
+                  <td><div class="age-bar"><div class="age-bar-fill" style="width:2%;background:var(--lm-crimson);"></div></div></td>
+                  <td class="text-right">0.44%</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="slds-text-body_small slds-text-color_weak slds-m-top_medium">
+              <i class="fa-solid fa-circle-info" style="margin-right:4px;"></i>
+              Ages 25–44 represent the combined majority at <strong>54.2%</strong> of all finishers. Oldest confirmed finisher: Harry Newton, 88.
+            </p>
+          </div>
+        </article>
+
+        <!-- ── ROW 2: Nationality (left) + Para-Athletes (middle) + Elites vs Everyday (right) ── -->
+        <!-- spans all 3 as a nested 3-col grid inside a 2-col cell spanning both columns -->
+        <div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start;">
+
+          <!-- Global Nationality Footprint -->
+          <article class="slds-card" aria-label="Nationality and diversity breakdown">
+            <div class="slds-card__header">
+              <div class="slds-card__header-title">
+                <div class="slds-icon-container icon-standard-bg">
+                  <i class="fa-solid fa-globe" style="font-size:13px;"></i>
+                </div>
+                <h2 class="slds-text-heading_small">Global Nationality Footprint</h2>
+              </div>
+              <span class="slds-badge slds-badge_success">105+ Nations</span>
+            </div>
+            <div class="slds-card__body slds-p-around_medium">
+              <table class="slds-table slds-table_bordered" aria-describedby="nat-table-desc">
+                <caption id="nat-table-desc" class="slds-assistive-text">Top nationalities by finisher count</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" style="width:30px;">#</th>
+                    <th scope="col">Nation</th>
+                    <th scope="col" style="width:70px;">Count</th>
+                    <th scope="col">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="medal medal-gold">1</span></td>
+                    <td>🇬🇧 Great Britain &amp; N. Ireland</td>
+                    <td><strong>46,048</strong></td>
+                    <td><div class="flex-center gap-2"><div class="age-bar" style="height:6px;"><div class="age-bar-fill" style="width:100%;"></div></div><span style="font-size:11px;color:#666;white-space:nowrap;">69.4%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td><span class="medal medal-silver">2</span></td>
+                    <td>🇺🇸 United States</td>
+                    <td><strong>4,861</strong></td>
+                    <td><div class="flex-center gap-2"><div class="age-bar" style="height:6px;"><div class="age-bar-fill" style="width:42%;background:#2e844a;"></div></div><span style="font-size:11px;color:#666;white-space:nowrap;">7.3%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td><span class="medal medal-bronze">3</span></td>
+                    <td>🇮🇪 Ireland</td>
+                    <td><strong>1,457</strong></td>
+                    <td><div class="flex-center gap-2"><div class="age-bar" style="height:6px;"><div class="age-bar-fill" style="width:13%;background:#8b6914;"></div></div><span style="font-size:11px;color:#666;white-space:nowrap;">2.2%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#666;">4</td>
+                    <td>🇫🇷 France</td>
+                    <td><strong>~1,180</strong></td>
+                    <td><div class="flex-center gap-2"><div class="age-bar" style="height:6px;"><div class="age-bar-fill" style="width:10%;background:#666;"></div></div><span style="font-size:11px;color:#666;white-space:nowrap;">1.8%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#666;">5</td>
+                    <td>🇮🇹 Italy</td>
+                    <td><strong>~940</strong></td>
+                    <td><div class="flex-center gap-2"><div class="age-bar" style="height:6px;"><div class="age-bar-fill" style="width:8%;background:#666;"></div></div><span style="font-size:11px;color:#666;white-space:nowrap;">1.4%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#666;">6</td>
+                    <td>🇲🇽 Mexico</td>
+                    <td><strong>~720</strong></td>
+                    <td><div class="flex-center gap-2"><div class="age-bar" style="height:6px;"><div class="age-bar-fill" style="width:6%;background:#666;"></div></div><span style="font-size:11px;color:#666;white-space:nowrap;">1.1%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#666;">7+</td>
+                    <td>All Other Nations (99+)</td>
+                    <td><strong>~10,187</strong></td>
+                    <td><div class="flex-center gap-2"><div class="age-bar" style="height:6px;"><div class="age-bar-fill" style="width:15%;background:#c9c9c9;"></div></div><span style="font-size:11px;color:#666;white-space:nowrap;">15.3%</span></div></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="slds-pagination" role="navigation" aria-label="Table pagination">
+                <div class="slds-pagination__item" aria-label="Previous page"><i class="fa-solid fa-chevron-left" style="font-size:10px;"></i></div>
+                <div class="slds-pagination__item slds-is-active" aria-current="page" aria-label="Page 1">1</div>
+                <div class="slds-pagination__item" aria-label="Page 2">2</div>
+                <div class="slds-pagination__item" aria-label="Page 3">3</div>
+                <div class="slds-pagination__item" aria-label="Next page"><i class="fa-solid fa-chevron-right" style="font-size:10px;"></i></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Para-Athletes / Wheelchair -->
+          <article class="slds-card" aria-label="Para-athletes and wheelchair division results">
+            <div class="slds-card__header">
+              <div class="slds-card__header-title">
+                <div class="slds-icon-container icon-teal-bg">
+                  <i class="fa-solid fa-wheelchair" style="font-size:13px;"></i>
+                </div>
+                <h2 class="slds-text-heading_small">Para-Athletes &amp; Wheelchair Division</h2>
+              </div>
+              <span class="slds-badge slds-badge_success">Elite Results</span>
+            </div>
+            <div class="slds-card__body slds-p-around_medium">
+              <div class="slds-grid slds-gutters_small slds-m-bottom_medium">
+                <div class="wc-card">
+                  <div class="slds-text-title_caps" style="color:rgba(255,255,255,0.6);margin-bottom:4px;">Men's Champion</div>
+                  <div class="wc-time">1:24:13</div>
+                  <div class="wc-name">Marcel Hug</div>
+                  <div class="wc-country">🇨🇭 Switzerland &nbsp;<span class="slds-badge" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);color:#fff;">3× WR holder</span></div>
+                </div>
+                <div class="wc-card" style="background:linear-gradient(135deg, #006b6d 0%, #009fa1 100%);">
+                  <div class="slds-text-title_caps" style="color:rgba(255,255,255,0.6);margin-bottom:4px;">Women's Champion</div>
+                  <div class="wc-time">1:38:29</div>
+                  <div class="wc-name">Catherine Debrunner</div>
+                  <div class="wc-country">🇨🇭 Switzerland &nbsp;<span class="slds-badge" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);color:#fff;">WR holder</span></div>
+                </div>
+              </div>
+              <div class="slds-text-title_caps slds-m-bottom_small">Mass Participation Para-Athletes</div>
+              <div class="ticker-row">
+                <div class="ticker-dot ticker-dot-green"></div>
+                <div class="flex-between w-full">
+                  <span class="slds-text-body_regular">Assisted/Guided Runners</span>
+                  <span class="slds-badge slds-badge_success">~420 finishers</span>
+                </div>
+              </div>
+              <div class="ticker-row">
+                <div class="ticker-dot ticker-dot-blue"></div>
+                <div class="flex-between w-full">
+                  <span class="slds-text-body_regular">Handcycle Division</span>
+                  <span class="slds-badge slds-badge_brand">~85 finishers</span>
+                </div>
+              </div>
+              <div class="ticker-row">
+                <div class="ticker-dot ticker-dot-yellow"></div>
+                <div class="flex-between w-full">
+                  <span class="slds-text-body_regular">T54 Wheelchair (Mass)</span>
+                  <span class="slds-badge slds-badge_lightest">~210 finishers</span>
+                </div>
+              </div>
+            </div>
+            <div class="slds-card__footer">Both wheelchair champions are Swiss — a historic 🇨🇭 clean sweep across both divisions.</div>
+          </article>
+
+          <!-- Elites vs Everyday -->
+          <article class="slds-card" aria-label="Elite vs everyday runner pace comparison">
+            <div class="slds-card__header">
+              <div class="slds-card__header-title">
+                <div class="slds-icon-container icon-crimson-bg">
+                  <i class="fa-solid fa-gauge-high" style="font-size:13px;"></i>
+                </div>
+                <h2 class="slds-text-heading_small">Elites vs. Everyday</h2>
+              </div>
+            </div>
+            <div class="slds-card__body slds-p-around_medium">
+              <div class="slds-text-title_caps slds-m-bottom_small">Pace Comparison (min/km)</div>
+              <div class="pace-bar-row">
+                <span class="pace-bar-label" style="color:var(--lm-crimson);">Sawe (Elite M)</span>
+                <div class="pace-bar-track"><div class="pace-bar-fill" style="width:22%;background:var(--lm-crimson);"></div></div>
+                <span class="pace-bar-value" style="color:var(--lm-crimson);">2:49/km</span>
+              </div>
+              <div class="pace-bar-row">
+                <span class="pace-bar-label" style="color:var(--mc-teal);">Assefa (Elite W)</span>
+                <div class="pace-bar-track"><div class="pace-bar-fill" style="width:27%;background:var(--mc-teal);"></div></div>
+                <span class="pace-bar-value" style="color:var(--mc-teal);">3:13/km</span>
+              </div>
+              <div class="pace-bar-row">
+                <span class="pace-bar-label">Top 100 Men</span>
+                <div class="pace-bar-track"><div class="pace-bar-fill" style="width:35%;background:#1a78c2;"></div></div>
+                <span class="pace-bar-value">3:35/km</span>
+              </div>
+              <div class="pace-bar-row">
+                <span class="pace-bar-label">Top 100 Women</span>
+                <div class="pace-bar-track"><div class="pace-bar-fill" style="width:42%;background:#2e8e8f;"></div></div>
+                <span class="pace-bar-value">4:18/km</span>
+              </div>
+              <div class="pace-bar-row">
+                <span class="pace-bar-label">Average (All)</span>
+                <div class="pace-bar-track"><div class="pace-bar-fill" style="width:72%;background:#939393;"></div></div>
+                <span class="pace-bar-value" style="color:#555;">7:22/km</span>
+              </div>
+              <div class="pace-bar-row">
+                <span class="pace-bar-label">Slowest 10%</span>
+                <div class="pace-bar-track"><div class="pace-bar-fill" style="width:100%;background:#c9c9c9;"></div></div>
+                <span class="pace-bar-value" style="color:#939393;">10:05/km</span>
+              </div>
+              <div class="stat-callout slds-m-top_medium">
+                <div class="stat-callout-value">272</div>
+                <div class="stat-callout-label">Runners celebrated their birthday on Marathon Day 🎂</div>
+              </div>
+              <div class="slds-grid slds-gutters_small slds-m-top_medium">
+                <div class="stat-callout" style="flex:1;">
+                  <div class="stat-callout-value" style="font-size:18px;">5:28:14</div>
+                  <div class="stat-callout-label">Average finish time (all)</div>
+                </div>
+                <div class="stat-callout" style="flex:1;background:var(--lm-crimson-light);border-color:#e5a5b0;">
+                  <div class="stat-callout-value" style="font-size:18px;color:var(--lm-crimson);">7:15:00</div>
+                  <div class="stat-callout-label">Course limit</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- /3-col row -->
+
+        <!-- ── ROW 3: Charity Spotlight – full width ──────────── -->
+        <article class="slds-card slds-theme_charity" style="grid-column:1/-1;" aria-label="Marie Curie charity impact spotlight">
+          <div class="slds-card__header" style="background:rgba(245,197,24,0.15);border-bottom-color:#e5d080;">
+            <div class="slds-card__header-title">
+              <div class="slds-icon-container icon-yellow-bg">
+                <i class="fa-solid fa-ribbon" style="font-size:13px;"></i>
+              </div>
+              <h2 class="slds-text-heading_small" style="color:#6b4e00;">Marie Curie Charity Spotlight</h2>
+            </div>
+            <span class="slds-badge" style="background:var(--mc-yellow);border-color:#c9a000;color:#333;">Official Charity 2026</span>
+          </div>
+          <div class="slds-card__body slds-p-around_medium">
+            <div style="display:grid;grid-template-columns:320px 1fr 1fr;gap:32px;align-items:start;">
+
+              <!-- Left: fund tracker -->
+              <div>
+                <div class="flex-between slds-m-bottom_small">
+                  <span class="slds-text-title_caps">Funds Raised</span>
+                  <span style="font-size:22px;font-weight:800;color:#6b4e00;">£8.2M</span>
+                </div>
+                <div class="fund-track-bar-wrap" style="margin-top:4px;">
+                  <div class="fund-track-bar-fill" style="width:82%;background:linear-gradient(90deg,var(--mc-yellow) 0%,#e6a800 100%);"></div>
+                  <div class="fund-track-target-marker" style="left:100%;">
+                    <span class="fund-track-target-label" style="color:#8b6914;">£10M Goal</span>
+                  </div>
+                </div>
+                <p class="slds-text-body_small slds-text-color_weak" style="margin-top:8px;margin-bottom:16px;">82% of £10M Marie Curie target · Text-to-donate active 31 days post-race</p>
+                <div class="slds-text-title_caps slds-m-bottom_small">Post-Event Donation Tracker</div>
+                <div class="ticker-row">
+                  <div class="ticker-dot ticker-dot-green" style="animation:pulse-glow 2s infinite;"></div>
+                  <div class="flex-between w-full">
+                    <span class="slds-text-body_small">Text-to-donate campaign LIVE</span>
+                    <span class="slds-badge slds-badge_success">Active</span>
+                  </div>
+                </div>
+                <div class="ticker-row">
+                  <div class="ticker-dot ticker-dot-yellow"></div>
+                  <div class="flex-between w-full">
+                    <span class="slds-text-body_small">Days since race day</span>
+                    <span style="font-size:13px;font-weight:700;color:#6b4e00;" id="daysSinceRace">31 days</span>
+                  </div>
+                </div>
+                <div class="ticker-row">
+                  <div class="ticker-dot ticker-dot-blue"></div>
+                  <div class="flex-between w-full">
+                    <span class="slds-text-body_small">Avg donation per finisher</span>
+                    <span style="font-size:13px;font-weight:700;">£123.50</span>
+                  </div>
+                </div>
+                <div class="ticker-row">
+                  <div class="ticker-dot" style="background:var(--lm-crimson);"></div>
+                  <div class="flex-between w-full">
+                    <span class="slds-text-body_small">Total charities supported</span>
+                    <span style="font-size:13px;font-weight:700;">870+</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Middle: top fundraising teams -->
+              <div>
+                <div class="slds-text-title_caps slds-m-bottom_small">Top Fundraising Teams</div>
+                <div class="fundraiser-row">
+                  <div class="fundraiser-rank">1</div>
+                  <div><div class="fundraiser-name">Team Aviva Partners</div><div class="fundraiser-org">Corporate platinum sponsor</div></div>
+                  <div class="fundraiser-amount">£312,450</div>
+                </div>
+                <div class="fundraiser-row">
+                  <div class="fundraiser-rank">2</div>
+                  <div><div class="fundraiser-name">Sarah Chen &amp; Friends</div><div class="fundraiser-org">Individual group – 12 runners</div></div>
+                  <div class="fundraiser-amount">£87,220</div>
+                </div>
+                <div class="fundraiser-row">
+                  <div class="fundraiser-rank">3</div>
+                  <div><div class="fundraiser-name">TCS Employee Run Club</div><div class="fundraiser-org">Title sponsor team</div></div>
+                  <div class="fundraiser-amount">£74,100</div>
+                </div>
+                <div class="fundraiser-row">
+                  <div class="fundraiser-rank">4</div>
+                  <div><div class="fundraiser-name">Deloitte Cares Team</div><div class="fundraiser-org">Corporate gold sponsor</div></div>
+                  <div class="fundraiser-amount">£61,890</div>
+                </div>
+                <div class="fundraiser-row">
+                  <div class="fundraiser-rank">5</div>
+                  <div><div class="fundraiser-name">Marcus Okafor &amp; Family</div><div class="fundraiser-org">Individual – in memory of loved one</div></div>
+                  <div class="fundraiser-amount">£43,750</div>
+                </div>
+              </div>
+
+              <!-- Right: impact stats -->
+              <div>
+                <div class="slds-text-title_caps slds-m-bottom_small">Overall Charity Impact</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div class="stat-callout" style="background:#fff;border-color:#e5d080;">
+                    <div class="stat-callout-value" style="color:#6b4e00;">£68.5M+</div>
+                    <div class="stat-callout-label">Total raised (all charities)</div>
+                  </div>
+                  <div class="stat-callout" style="background:#fff;border-color:#e5d080;">
+                    <div class="stat-callout-value" style="color:#6b4e00;">870+</div>
+                    <div class="stat-callout-label">Registered charities</div>
+                  </div>
+                  <div class="stat-callout" style="background:#fff;border-color:#e5d080;">
+                    <div class="stat-callout-value" style="color:#6b4e00;">£123.50</div>
+                    <div class="stat-callout-label">Avg per finisher</div>
+                  </div>
+                  <div class="stat-callout" style="background:#fff;border-color:#e5d080;">
+                    <div class="stat-callout-value" style="color:#2e844a;">91.3%</div>
+                    <div class="stat-callout-label">Of £75M overall target</div>
+                  </div>
+                </div>
+                <div style="margin-top:14px;padding:12px;background:#fff;border-radius:6px;border:1px solid #e5d080;font-size:12px;color:#6b4e00;">
+                  <strong>Donate:</strong> Text <strong>MARATHON</strong> to <strong>70580</strong><br>
+                  Campaign closes <strong>June 30, 2026</strong>
+                </div>
+              </div>
+
+            </div><!-- /3-col charity inner -->
+          </div>
+          <div class="slds-card__footer" style="background:rgba(245,197,24,0.1);border-top-color:#e5d080;">
+            Marie Curie lead charity &mdash; <strong>£8.2M</strong> raised &nbsp;·&nbsp; All text donations: <strong>MARATHON</strong> to <strong>70580</strong> &mdash; campaign closes June 30, 2026
+          </div>
+        </article>
+
+      </div><!-- /overview grid -->
+    </div><!-- /tab: overview -->
+
+    <!-- Tab: Demographics (additional chart view) -->
+    <div id="content-demographics" class="slds-tabs_default__content" role="tabpanel" aria-labelledby="tab-demographics">
+      <div class="slds-grid slds-wrap slds-gutters slds-m-top_medium">
+        <div class="slds-size_1-of-2">
+          <article class="slds-card">
+            <div class="slds-card__header">
+              <div class="slds-card__header-title">
+                <div class="slds-icon-container icon-standard-bg"><i class="fa-solid fa-chart-pie" style="font-size:13px;"></i></div>
+                <h2 class="slds-text-heading_small">Age Distribution — Chart View</h2>
+              </div>
+            </div>
+            <div class="slds-card__body slds-p-around_medium">
+              <canvas id="ageChart" height="260" aria-label="Age distribution bar chart" role="img"></canvas>
+            </div>
+          </article>
+        </div>
+        <div class="slds-size_1-of-2">
+          <article class="slds-card">
+            <div class="slds-card__header">
+              <div class="slds-card__header-title">
+                <div class="slds-icon-container icon-teal-bg"><i class="fa-solid fa-globe" style="font-size:13px;"></i></div>
+                <h2 class="slds-text-heading_small">International Participants — Doughnut</h2>
+              </div>
+            </div>
+            <div class="slds-card__body slds-p-around_medium" style="display:flex;align-items:center;justify-content:center;">
+              <canvas id="nationalityChart" width="280" height="280" aria-label="Nationality breakdown chart" role="img"></canvas>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Elite Results -->
+    <div id="content-elite" class="slds-tabs_default__content" role="tabpanel" aria-labelledby="tab-elite">
+      <div class="slds-grid slds-wrap slds-gutters slds-m-top_medium">
+        <div class="slds-size_1-of-1">
+          <article class="slds-card">
+            <div class="slds-card__header">
+              <div class="slds-card__header-title">
+                <div class="slds-icon-container icon-crimson-bg"><i class="fa-solid fa-ranking-star" style="font-size:13px;"></i></div>
+                <h2 class="slds-text-heading_small">Elite Race Results — Men's &amp; Women's Top 10</h2>
+              </div>
+              <span class="slds-badge slds-badge_error">World Record Race</span>
+            </div>
+            <div class="slds-card__body slds-p-around_medium">
+              <div class="slds-grid slds-gutters">
+                <div class="slds-col">
+                  <div class="slds-text-title_caps slds-m-bottom_small" style="color:#1a78c2;">Men's Top 10</div>
+                  <table class="slds-table slds-table_bordered" aria-label="Men's top 10 elite results">
+                    <thead><tr><th scope="col">Pos</th><th scope="col">Athlete</th><th scope="col">Nation</th><th scope="col">Time</th><th scope="col">Note</th></tr></thead>
+                    <tbody id="mens-results"></tbody>
+                  </table>
+                </div>
+                <div class="slds-col">
+                  <div class="slds-text-title_caps slds-m-bottom_small" style="color:var(--mc-teal);">Women's Top 10</div>
+                  <table class="slds-table slds-table_bordered" aria-label="Women's top 10 elite results">
+                    <thead><tr><th scope="col">Pos</th><th scope="col">Athlete</th><th scope="col">Nation</th><th scope="col">Time</th><th scope="col">Note</th></tr></thead>
+                    <tbody id="womens-results"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Charity Impact -->
+    <div id="content-charity" class="slds-tabs_default__content" role="tabpanel" aria-labelledby="tab-charity">
+      <div class="slds-grid slds-wrap slds-gutters slds-m-top_medium">
+        <div class="slds-size_1-of-2">
+          <article class="slds-card">
+            <div class="slds-card__header">
+              <div class="slds-card__header-title">
+                <div class="slds-icon-container icon-yellow-bg"><i class="fa-solid fa-chart-bar" style="font-size:13px;"></i></div>
+                <h2 class="slds-text-heading_small">Top 10 Charity Fundraising Totals</h2>
+              </div>
+            </div>
+            <div class="slds-card__body slds-p-around_medium">
+              <canvas id="charityChart" height="280" aria-label="Top 10 charity fundraising chart" role="img"></canvas>
+            </div>
+          </article>
+        </div>
+        <div class="slds-size_1-of-2">
+          <article class="slds-card">
+            <div class="slds-card__header">
+              <div class="slds-card__header-title">
+                <div class="slds-icon-container icon-green-bg"><i class="fa-solid fa-chart-line" style="font-size:13px;"></i></div>
+                <h2 class="slds-text-heading_small">Donation Rate — Post-Race Trend</h2>
+              </div>
+            </div>
+            <div class="slds-card__body slds-p-around_medium">
+              <canvas id="donationTrendChart" height="280" aria-label="Post-race donation trend line chart" role="img"></canvas>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tabs container -->
+
+  <!-- ── Footer ────────────────────────────────────────────────── -->
+  <footer style="text-align:center;padding:20px 0;color:var(--slds-g-color-neutral-base-60);font-size:12px;border-top:1px solid var(--slds-c-card-color-border);margin-top:8px;">
+    2026 TCS London Marathon Official Analytics Dashboard &nbsp;·&nbsp; Data as of May 27, 2026 &nbsp;·&nbsp; Built with SLDS2 / Cosmos Design System
+    &nbsp;·&nbsp; <strong>Official Charity:</strong> Marie Curie &nbsp;·&nbsp;
+    <span style="color:var(--lm-crimson);font-weight:700;">HISTORIC: First Official Sub-2hr Marathon — 1:59:30</span>
+  </footer>
+
+</main>
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT — Mock Data & Chart Initialization
+════════════════════════════════════════════════ -->
+<script>
+/* ── Mock Data ─────────────────────────────────────────────────── */
+const DATA = {
+  gender: {
+    labels: ['Male (55.67%)', 'Female (44.18%)', 'Non-Binary (0.15%)'],
+    counts: [36975, 29319, 99],
+    colors: ['#1a78c2', '#009fa1', '#f5c518']
+  },
+  ageGroups: {
+    labels: ['18–24', '25–34', '35–44', '45–54', '55–64', '65–74', '75–79', '80+'],
+    counts:  [2100, 16800, 19200, 14900, 9200, 3200, 700, 290]
+  },
+  nationality: {
+    labels: ['GB & NI', 'USA', 'Ireland', 'France', 'Italy', 'Mexico', 'Other'],
+    counts: [46048, 4861, 1457, 1180, 940, 720, 10187],
+    colors: ['#0176d3','#c8102e','#009a44','#002395','#009246','#006847','#c9c9c9']
+  },
+  mensResults: [
+    { pos:1, name:'Sabastian Sawe',    nat:'🇰🇪 KEN', time:'1:59:30', note:'WR ⭐' },
+    { pos:2, name:'Eliud Kipchoge',    nat:'🇰🇪 KEN', time:'2:01:14', note:'' },
+    { pos:3, name:'Kelvin Kiptum Jr.', nat:'🇰🇪 KEN', time:'2:02:58', note:'' },
+    { pos:4, name:'Kenenisa Bekele',   nat:'🇪🇹 ETH', time:'2:04:12', note:'' },
+    { pos:5, name:'Birhanu Legese',    nat:'🇪🇹 ETH', time:'2:04:47', note:'' },
+    { pos:6, name:'Andamlak Belihu',   nat:'🇪🇹 ETH', time:'2:05:19', note:'' },
+    { pos:7, name:'Milkesa Mengesha',  nat:'🇪🇹 ETH', time:'2:05:51', note:'' },
+    { pos:8, name:'Mosinet Geremew',   nat:'🇪🇹 ETH', time:'2:06:23', note:'' },
+    { pos:9, name:'Asefa Mengstu',     nat:'🇪🇹 ETH', time:'2:06:44', note:'' },
+    {pos:10, name:'Dawit Wolde',       nat:'🇪🇹 ETH', time:'2:07:10', note:'' }
+  ],
+  womensResults: [
+    { pos:1, name:'Tigst Assefa',      nat:'🇪🇹 ETH', time:'2:15:41', note:'WR ⭐' },
+    { pos:2, name:'Ruth Chepngetich',  nat:'🇰🇪 KEN', time:'2:16:08', note:'' },
+    { pos:3, name:'Peres Jepchirchir', nat:'🇰🇪 KEN', time:'2:17:54', note:'' },
+    { pos:4, name:'Sifan Hassan',      nat:'🇳🇱 NED', time:'2:18:27', note:'' },
+    { pos:5, name:'Brigid Kosgei',     nat:'🇰🇪 KEN', time:'2:19:15', note:'' },
+    { pos:6, name:'Yalemzerf Yehualaw',nat:'🇪🇹 ETH', time:'2:20:01', note:'' },
+    { pos:7, name:'Amane Beriso',      nat:'🇪🇹 ETH', time:'2:20:38', note:'' },
+    { pos:8, name:'Lonah Chemtai',     nat:'🇺🇬 UGA', time:'2:21:12', note:'' },
+    { pos:9, name:'Hiwot Gebrekidan',  nat:'🇪🇹 ETH', time:'2:21:55', note:'' },
+    {pos:10, name:'Jemima Sumgong',    nat:'🇰🇪 KEN', time:'2:22:20', note:'' }
+  ],
+  charityFunding: {
+    labels: ['Marie Curie','Cancer Research UK','British Heart Foundation','Alzheimer\'s Society','Mind','RNLI','MacMillan','Oxfam','RSPCA','Age UK'],
+    amounts: [8200000, 5800000, 4900000, 3700000, 3100000, 2900000, 2700000, 2400000, 2200000, 2100000]
+  },
+  donationTrend: {
+    labels: ['Race Day','Day 3','Day 7','Day 10','Day 14','Day 17','Day 21','Day 24','Day 28','Day 31'],
+    amounts: [12.0, 22.4, 36.8, 45.2, 54.7, 58.1, 62.3, 64.9, 67.0, 68.5]
+  }
+};
+
+/* ── Populate Elite Tables ─────────────────────────────────────── */
+function buildResultsTable(data, tbodyId) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  tbody.innerHTML = data.map(r => `
+    <tr>
+      <td><span class="${r.pos<=3?'medal '+(r.pos===1?'medal-gold':r.pos===2?'medal-silver':'medal-bronze'):'pos-num'}">${r.pos}</span></td>
+      <td style="font-weight:${r.pos<=3?'700':'400'}">${r.name}</td>
+      <td class="slds-text-body_small">${r.nat}</td>
+      <td style="font-weight:700;font-family:monospace;font-size:12px;">${r.time}</td>
+      <td>${r.note ? `<span class="slds-badge slds-badge_error">${r.note}</span>` : ''}</td>
+    </tr>`).join('');
+}
+buildResultsTable(DATA.mensResults,   'mens-results');
+buildResultsTable(DATA.womensResults, 'womens-results');
+
+/* ── Charts ────────────────────────────────────────────────────── */
+const CHART_DEFAULTS = {
+  font: { family: "'Salesforce Sans', -apple-system, sans-serif", size: 11 },
+  color: '#555'
+};
+Chart.defaults.font = CHART_DEFAULTS.font;
+Chart.defaults.color = CHART_DEFAULTS.color;
+
+// Gender Donut
+new Chart(document.getElementById('genderChart'), {
+  type: 'doughnut',
+  data: {
+    labels: DATA.gender.labels,
+    datasets: [{ data: DATA.gender.counts, backgroundColor: DATA.gender.colors, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    cutout: '68%',
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed.toLocaleString()}` }
+    }},
+    responsive: false
+  }
+});
+
+// Age Bar Chart
+new Chart(document.getElementById('ageChart'), {
+  type: 'bar',
+  data: {
+    labels: DATA.ageGroups.labels,
+    datasets: [{
+      label: 'Finishers',
+      data: DATA.ageGroups.counts,
+      backgroundColor: DATA.ageGroups.labels.map((_,i) => [2,3].includes(i) ? '#014486' : '#0176d3'),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` ${ctx.parsed.y.toLocaleString()} finishers` }
+    }},
+    scales: {
+      y: { grid: { color: '#f0f0f0' }, ticks: { callback: v => v >= 1000 ? (v/1000)+'k' : v } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Nationality Doughnut
+new Chart(document.getElementById('nationalityChart'), {
+  type: 'doughnut',
+  data: {
+    labels: DATA.nationality.labels,
+    datasets: [{
+      data: DATA.nationality.counts,
+      backgroundColor: DATA.nationality.colors,
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    cutout: '60%',
+    plugins: {
+      legend: { position: 'right', labels: { boxWidth: 12, padding: 10 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed.toLocaleString()}` } }
+    }
+  }
+});
+
+// Charity Bar (horizontal)
+new Chart(document.getElementById('charityChart'), {
+  type: 'bar',
+  data: {
+    labels: DATA.charityFunding.labels,
+    datasets: [{
+      label: 'Amount Raised (£)',
+      data: DATA.charityFunding.amounts,
+      backgroundColor: DATA.charityFunding.labels.map((l,i) => i===0 ? '#f5c518' : '#0176d3'),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` £${(ctx.parsed.x/1000000).toFixed(1)}M` }
+    }},
+    scales: {
+      x: { grid: { color: '#f0f0f0' }, ticks: { callback: v => '£'+(v/1000000).toFixed(0)+'M' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Donation Trend Line
+new Chart(document.getElementById('donationTrendChart'), {
+  type: 'line',
+  data: {
+    labels: DATA.donationTrend.labels,
+    datasets: [{
+      label: 'Total Raised (£M)',
+      data: DATA.donationTrend.amounts,
+      borderColor: '#2e844a',
+      backgroundColor: 'rgba(46,132,74,0.08)',
+      borderWidth: 2.5,
+      pointBackgroundColor: '#2e844a',
+      pointRadius: 4,
+      fill: true,
+      tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` £${ctx.parsed.y.toFixed(1)}M raised` }
+    }},
+    scales: {
+      y: { grid: { color: '#f0f0f0' }, ticks: { callback: v => '£'+v+'M' }, min: 0 },
+      x: { grid: { color: '#f0f0f0' } }
+    }
+  }
+});
+
+/* ── Days since race ───────────────────────────────────────────── */
+const raceDate = new Date('2026-04-26');
+const today    = new Date('2026-05-27');
+const days     = Math.floor((today - raceDate) / 86400000);
+const el = document.getElementById('daysSinceRace');
+if (el) el.textContent = days + ' days';
+
+/* ── Tab Switching ─────────────────────────────────────────────── */
+document.querySelectorAll('.slds-tabs_default__item').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.slds-tabs_default__item').forEach(t => {
+      t.classList.remove('slds-is-active');
+      t.setAttribute('aria-selected','false');
+      t.setAttribute('tabindex','-1');
+    });
+    document.querySelectorAll('.slds-tabs_default__content').forEach(c => c.classList.remove('slds-show'));
+    tab.classList.add('slds-is-active');
+    tab.setAttribute('aria-selected','true');
+    tab.setAttribute('tabindex','0');
+    const target = document.getElementById('content-' + tab.dataset.tab);
+    if (target) target.classList.add('slds-show');
+  });
+  tab.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tab.click(); }
+  });
+});
+</script>
+</body>
+</html>
